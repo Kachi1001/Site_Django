@@ -28,11 +28,6 @@
     </div>
 
     <div class="input-group mb-3">
-      <label class="input-group-text" for="inputGroupSelect01">Data de demissão</label>
-      <input type="date" name="demissao" id="" class="form-control">
-    </div>
-
-    <div class="input-group mb-3">
       <label class="input-group-text" for="inputGroupSelect01">Tipo de contrato:</label>
       <select class="form-select" id="inputGroupSelect01" name="tipo">
         <option value="CLT">CLT</option>
@@ -54,4 +49,5 @@
     <input type="submit" class="btn btn-outline-success" value="Registrar" id="liveAlertBtn">
     <div id="liveAlertPlaceholder"></div>
   </form>
+  {% block 'edit' %}{% endblock %}
 {% endblock %}
