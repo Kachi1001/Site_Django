@@ -28,7 +28,7 @@ SECRET_KEY = config("DJ_SECRET_KEY")
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '25.20.67.172','servidor.exemplo' , '25.1.204.74']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '25.20.67.172','servidor.exemplo' , '25.1.204.74', "servidor.exemplo"]
 
 
 # Application definition
