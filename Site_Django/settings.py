@@ -28,7 +28,7 @@ SECRET_KEY = config("DJ_SECRET_KEY")
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '25.20.67.172','servidor.exemplo' , '25.1.204.74', "servidor.exemplo"]
+ALLOWED_HOSTS = [config("DJ_HOST")]
 
 
 # Application definition
@@ -43,7 +43,8 @@ INSTALLED_APPS = [
     'rolepermissions',
     'Lançamento_obra',
     'Home',
-    'API'
+    'API',
+    'Salas',
 ]
 
 MIDDLEWARE = [
@@ -133,8 +134,8 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = (os.path.join(BASE_DIR, "templates/static"),)
 STATIC_ROOT = os.path.join('static')
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'MIDIA')
-MEIDA_URL = '/midia/'
+MIDIA_ROOT = os.path.join(BASE_DIR, 'MIDIA')
+MIDIA_URL = '/midia/'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
@@ -142,3 +143,6 @@ MEIDA_URL = '/midia/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 ROLEPERMISSIONS_MODULE = "Site_Django.roles"
+ROLEPERMISSIONS_REGISTER_ADMIN = True
+
+LOGIN_URL = "/login"
