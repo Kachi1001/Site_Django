@@ -57,7 +57,7 @@
     <div class="dropdown">
 
       <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <img src="./static/icon/user.png" alt="" class="user-icon">
+        <img src="{% static 'icons/person-circle.svg'%}" alt="" class="user-icon">
         <span class="user-name">{{nome}}</span>
       </button>
       <ul class="dropdown-menu">
@@ -76,7 +76,7 @@
                   <h5 class="card-title">Lançamento obra</h5>
                 </div>
                   <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-body-secondary">Versão Alpha 0.1</h6>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">Versão 0.1</h6>
                     <p class="card-text">Ferramenta de controle de delegação de ações em obra</p>
                   </div>
                   <div class="card-footer">
@@ -92,7 +92,7 @@
                   <h5 class="card-title">Sala de reunião</h5>
                 </div>
                   <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-body-secondary">Teste   0.1</h6>
+                    <h6 class="card-subtitle mb-2 text-body-secondary">Teste 0.1</h6>
                     <p class="card-text">Controle de reserva para as salas de reuniões</p>
                   </div>
                   <div class="card-footer">
@@ -118,7 +118,23 @@
               </div>
             </div>
           {%endif%}
-        
+
+          {% if user|can:'ti' %}
+          <div class="col">
+            <div class="card" style="width: 18rem; box-shadow: 5px 5px 5px gray;">
+              <div class="card-header">
+                <h5 class="card-title">TI</h5>
+              </div>
+                <div class="card-body">
+                  <h6 class="card-subtitle mb-2 text-body-secondary">Versão 0.1</h6>
+                  <p class="card-text">App de uso exclusivo da equipe de TI</p>
+                </div>
+                <div class="card-footer">
+                  <a href="{%url 'ti'%}" class="card-link">Abrir Aplicação</a>
+                </div>
+              </div>
+            </div>
+          {%endif%}
       </div>
     </div>
   </main>
