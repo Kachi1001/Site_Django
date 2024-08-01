@@ -1,2 +1,2 @@
 git pull
-python manage.py runserver servidor.exemplo:8001
+python manage.py runserver
