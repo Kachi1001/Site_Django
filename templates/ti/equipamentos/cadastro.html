@@ -50,36 +50,45 @@
 
 {%block 'submain'%}
 <h4>Detalhes</h4>
-<div class="container text-start">
+<div class="container text-start" id="linhas">
     <div class="row">
-        <div class="col">
-            <div class="input-group mb-3">
-                <select class="form-select" id="inputGroupSelect01" placeholder="teste">
-                    <option selected>Office</option>
-                    <option value="1">Windows</option>
-                    <option value="2">Processador</option>
-                    <option value="2">Responsável</option>
-                    <option value="2">Monitor</option>
-                    <option value="2">Kit teclado / mouse</option>
-                    <option value="2">Processador</option>
-
-                </select>
-            </div>
-        </div>
-        <div class="col">
-            <div class="input-group mb-3">
-                <input type="text" class="form-control" id="basic-url" aria-describedby="basic-addon3 basic-addon4"
-                    placeholder="Detalhe">
-            </div>
-        </div>
-        <div class="col-auto">
-            <button type="button" class="btn btn-danger">Remover</button>
-        </div>
-    </div>
-    <div class="row">
-        <a class="icon-link icon-link-hover" style="--bs-icon-link-transform: translate3d(0, -.125rem, 0);" href="#">
+        <a onclick="addLinha()" class="icon-link icon-link-hover" style="--bs-icon-link-transform: translate3d(0, -.125rem, 0);" href="#">
             + Adicionar detalhe
         </a>
     </div>
 </div>
 {%endblock%}
+{% block "script" %}
+    <script>
+        var linha = 0
+        function addLinha(){
+            $('#linhas').prepend(
+                `<div class="row" id="linha${linha}">`+
+                    '<div class="col">' +
+                        '<div class="input-group mb-3">' +
+                            '<select class="form-select" id="inputGroupSelect01">'+
+                                '<option selected>Consumo</option>' +
+                                '<option selected>Tinta</option>' +
+
+                            '</select>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="col">' +
+                        '<div class="input-group mb-3">' +
+                            '<select class="form-select" id="inputGroupSelect01">' +
+                                '<option selected>Tinta</option>' +
+                                '<option selected>Nada</option>' +
+
+                            '</select>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="col-auto">'+
+                        `<button type="button" class="btn btn-danger" onclick="removeLinha(${linha})">Remover</button>`+
+                    '</div>'
+            )
+            linha ++
+        }
+        
+    </script>
+
+    {% endblock "script" %}
