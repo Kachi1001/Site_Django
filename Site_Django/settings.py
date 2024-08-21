@@ -25,7 +25,7 @@ SECRET_KEY = config("DJ_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 
-DEBUG = True if config('DJ_DEBUG', 0) == 1 else False
+DEBUG = True if config('DJ_DEBUG', 1) == 1 else False
 
 ALLOWED_HOSTS = [config("DJ_HOST", '127.0.0.1')]
 
