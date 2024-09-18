@@ -27,7 +27,7 @@ SECRET_KEY = config("DJ_SECRET_KEY")
 
 DEBUG = True if config('DJ_DEBUG', 'false') == 'true' else False
 
-ALLOWED_HOSTS = [config("DJ_HOST"),'127.0.0.1', 'app.exemplo.com', 'enjoyed-sheepdog-intense.ngrok-free.app']
+ALLOWED_HOSTS = [config("DJ_HOST",'127.0.0.1'), 'app.exemplo.com', 'enjoyed-sheepdog-intense.ngrok-free.app']
 
 
 # Application definition
