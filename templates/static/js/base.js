@@ -41,15 +41,14 @@ const apiRequest = {
 
     post: function (
         endpoint,
-        metodo,
-        parametro,
+        parametro = {},
         successCallback,
         errorCallback
     ) {
         $.ajax({
             url: this.createURL(endpoint),
             method: "POST",
-            data: this.createDATA(metodo, JSON.stringify(parametro)),
+            data: JSON.stringify(parametro),
             success: (response) => {
                 this.success(response, successCallback);
                 return response;
