@@ -31,19 +31,12 @@
   {%endif%}
   <script>
     function change_ambiente(ambiente) {
-      path = window.location.pathname;
-      switch (ambiente) {
-        case "producao":
-          newUrl = `app.exemplo.com${path}`;
-          break;
-        case "teste":
-          newUrl = `servidor.exemplo:81${path}`;
-          break;
-        case "dev":
-          newUrl = `servidor.exemplo:81${path}`;
-          break;
+      ambientes = {
+        'producao': 'app.exemplo.com',
+        'teste': 'servidor.exemplo:81',
+        'dev': 'servidor.exemplo:81',
       }
-      window.location.href = "http://" + newUrl;
+      window.location.href = ambientes[ambiente];
       console.error();
     }
   </script>
