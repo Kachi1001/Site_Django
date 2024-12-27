@@ -163,3 +163,5 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 CSRF_TRUSTED_ORIGINS = ['http://servidor.exemplo:81', 'https://publicly-noted-penguin.ngrok-free.app', 'http://app.exemplo.com']
 
 APPEND_SLASH=False  
+
+DATA_UPLOAD_MAX_MEMORY_SIZE= 10485760
