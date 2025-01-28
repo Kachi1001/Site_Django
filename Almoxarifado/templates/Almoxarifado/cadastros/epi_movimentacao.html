@@ -8,6 +8,33 @@
 <div class="row">
     <div class="col-auto">
         <div class="input-group mb-2 flex-nowrap input-group-sm">
+            <label class="input-group-text">COLABORADOR:</label>
+            <select class="form-select" id="f_{{resource}}_colaborador" onchange="colab_chance()">
+            </select>
+            <label class="input-group-text" id="numeracao" data-bs-toggle="tooltip" data-bs-placement="right"
+                data-bs-html="true" data-bs-title="sem">
+                Numeração
+            </label>
+        </div>
+    </div>
+    <div class="col-auto">
+        <div class="input-group mb-2 flex-nowrap input-group-sm">
+            <label class="input-group-text">FICHA:</label>
+            <select class="form-select" id="f_{{resource}}_ficha">
+            </select>
+        </div>
+    </div>
+    <div class="col-auto">
+        <div class="input-group mb-2 flex-nowrap input-group-sm">
+            <label class="input-group-text">OBRA:</label>
+            <select class="form-select" id="f_{{resource}}_obra">
+            </select>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-auto">
+        <div class="input-group mb-2 flex-nowrap input-group-sm">
             <label class="input-group-text">PRODUTO:</label>
             <select class="form-select" id="f_{{resource}}_produto" onchange="carregarFiltrado()">
             </select>
@@ -26,31 +53,21 @@
             <input type="number" id="f_{{resource}}_quantidade" class="form-control">
         </div>
     </div>
-    <div class="col-auto">
-        <div class="input-group mb-2 flex-nowrap input-group-sm">
-            <label class="input-group-text">COLABORADOR:</label>
-            <select class="form-select" id="f_{{resource}}_colaborador" onchange="getNumeracao()">
-            </select>
-            <label class="input-group-text" id="numeracao" data-bs-toggle="tooltip" data-bs-placement="right"
-                data-bs-html="true" data-bs-title="sem">
-                Numeração
-            </label>
-        </div>
-    </div>
-    <div class="col-auto">
-        <div class="input-group mb-2 flex-nowrap input-group-sm">
-            <label class="input-group-text">OBRA:</label>
-            <select class="form-select" id="f_{{resource}}_obra">
-            </select>
-        </div>
-    </div>
+</div>
+<div class="row">
+
     <div class="col-auto">
 
         <div class="input-group mb-2 nowrap input-group-sm">
-            <span class="input-group-text">DEVOLVIDO?</span>
-            <div class="input-group-text">
-                <input class="form-check-input mt-0" type="checkbox" id="f_{{resource}}_devolvido">
-            </div>
+            <label class="input-group-text">DEVOLVIDO?</label>
+            <select class="form-select" id="f_{{resource}}_devolvido">
+                <option value="A">A - Acidente</option>
+                <option value="D">D - Danificado</option>
+                <option value="I">I - Inadequado</option>
+                <option value="T">T - Tempo de uso</option>
+                <option value="E">E - Extraviado</option>
+                <option value="O" selected>O - Outros</option>
+            </select>
         </div>
     </div>
     <div class="col-auto">
@@ -69,17 +86,33 @@
     <script>
         var epis = {}
         var loader
-    
-        function getNumeracao() {
-            apiRequest.get('numeracao/' + $('#f_{{resource}}_colaborador').val()).then((response) => {
+        var fichas = {}
+        
+        function colab_chance() {
+            const ficha_field = $('#f_{{resource}}_ficha');
+            const colab = $('#f_{{resource}}_colaborador').val()
+            try {
+                ficha_field.empty();
+                fichas.forEach((option) => {
+                    if (option.colaborador == colab) {
+                        let opt = document.createElement("option");
+                        opt.value = option.value || option.id;
+                        opt.text = option.text || opt.value;
+                        ficha_field.append(opt);
+                    }
+                });
+            } catch (error) {
+                console.error(error);
+            }
+            apiRequest.get('numeracao/' + colab).then((response) => {
                 var keys = Object.keys(response)
                 keys.splice(keys.indexOf('colaborador'), 1);
                 keys.splice(keys.indexOf('id'), 1);
                 var text = ''
                 keys.forEach((key) => {
-                    if (key == 'calca') {text += 'Calça: ' + response[key] + '<br>';}
-                    else {text += key[0].toUpperCase() + key.substring(1) + ': ' + response[key] + '<br>'}
-                    
+                    if (key == 'calca') { text += 'Calça: ' + response[key] + '<br>'; }
+                    else { text += key[0].toUpperCase() + key.substring(1) + ': ' + response[key] + '<br>' }
+
                 })
                 const tooltip = bootstrap.Tooltip.getInstance('#numeracao') // Returns a Bootstrap tooltip instance
 
@@ -91,8 +124,10 @@
                 // setContent example
                 tooltip.setContent({ '.tooltip-inner': 'Não cadastrado' })
             });
+            
         }
-        function load() {
+        async function load() {
+            fichas = await apiRequest.get('select/ficha')
             loader = new Form('{{resource}}', 'register')
             loader.open().then(() => {
                 apiRequest.get('select/epi_cadastro').then((result) => {
@@ -100,17 +135,7 @@
                     setTimeout(pos_load, 500);
 
                 })
-
             })
-        }
-        function pos_load() {
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('produto')) {
-                $('#f_{{resource}}_produto').val(urlParams.get("produto"))
-                $('#f_{{resource}}_colaborador').val(urlParams.get("colaborador"))
-            }
-            carregarFiltrado()
-            getNumeracao()
         }
         async function carregarFiltrado() {
             produto = document.getElementById('f_{{resource}}_produto').value
@@ -121,6 +146,28 @@
                 }
             }
             loader.populateSelect(result, 'epi_cadastro')
+        }
+        async function getFicha(carregado) {
+            field = document.getElementById('f_{{resource}}_ficha')
+            if (carregado) {
+
+            }
+            for (const item in epis) {
+                if (epis[item]['produto'] == produto) {
+                    result.push(epis[item])
+                }
+            }
+            loader.populateSelect(result, 'epi_cadastro')
+        }
+        function pos_load() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('produto')) {
+                $('#f_{{resource}}_produto').val(urlParams.get("produto"))
+                $('#f_{{resource}}_colaborador').val(urlParams.get("colaborador"))
+                $('#f_{{resource}}_devolvido').val(urlParams.get("devolvido"))
+            }
+            colab_chance()
+            carregarFiltrado()
         }
     </script>
     {% endblock %}
