@@ -8,23 +8,45 @@
         <div class="accordion-item">
             <h2 class="accordion-header">
                 <a href="#" class="a-inicio" style="padding: 16px 20px 16px 20px; font-size: 16px" onclick="abrirRegistro('produto')">
-                    Produtos
+                    <i {{icon.modal}}></i> Produtos
                 </a>
             </h2>
         </div>
         {%endif%}
-        {% if user|can:'Almoxarifado-epi' %}
+        {% if user|can:'Almoxarifado-numeracao' %}
         <div class="accordion-item">
             <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                    data-bs-target="#menu-candidato" aria-expanded="false">
-                    EPI's
-                </button>
+                <a href="#" class="a-inicio" style="padding: 16px 20px 16px 20px; font-size: 16px" onclick="abrirRegistro('numeracao')">
+                    <i {{icon.modal}}></i> Numeração
+                </a>
             </h2>
-            <div id="menu-candidato" class="accordion-collapse collapse" data-bs-parent="#accordion">
-                <a href="{%url app|add:'_cadastros' 'epi_cadastro'%}"><i {{icon.form}}></i> Registrar</a>
-                <a href="{%url app|add:'_cadastros' 'epi_movimentacao'%}"><i {{icon.form}}></i> Movimentar</a>
-            </div>
+        </div>
+        {%endif%}
+        {% if user|can:'Almoxarifado-ficha' %}
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <a href="#" class="a-inicio" style="padding: 16px 20px 16px 20px; font-size: 16px" onclick="abrirRegistro('ficha')">
+                    <i {{icon.modal}}></i> Ficha de EPI
+                </a>
+            </h2>
+        </div>
+        {%endif%}
+        {% if user|can:'Almoxarifado-movimentar' %}
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <a href="{%url app|add:'_cadastros' 'epi_movimentacao'%}" class="a-inicio" style="padding: 16px 20px 16px 20px; font-size: 16px">
+                    <i {{icon.form}}></i> Movimentar EPI
+                </a>
+            </h2>
+        </div>
+        {%endif%}
+        {% if user|can:'Almoxarifado-cadastra_epi' %}
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <a href="{%url app|add:'_cadastros' 'epi_cadastro'%}" class="a-inicio" style="padding: 16px 20px 16px 20px; font-size: 16px">
+                    <i {{icon.form}}></i> Cadastra EPI
+                </a>
+            </h2>
         </div>
         {%endif%}
         

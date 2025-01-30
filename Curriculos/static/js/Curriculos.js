@@ -2,17 +2,24 @@ var loader;
 
 class BaseLoader {
     constructor(object, type) {
+        this.last = loader;
         this.object = object; // Nome do objeto (colaborador, equipe, etc.)
         this.type = type; // Tipo do loader (post, view, update, etc...)
         this.prefix = object + "_"; // Prefixo para os campos (modal/form)
         this.id = undefined; // ID de registro, se necessário
+        console.log(this);
     }
     async open(id = undefined) {
         this.id = id;
         this.inputs = await apiRequest.get(`resource/${this.object}`);
         loader = this;
 
-        this[this.type](); // Registra ou atualiza conforme o tipo
+        if (this.modal) {
+                this[this.type]().then(() => {
+                this.modal.show()
+            }); // Registra ou atualiza conforme o tipo
+        } else {this[this.type]()}
+
     }
     async populateSelect(data = [], field = "") {
         try {
@@ -59,14 +66,12 @@ class BaseLoader {
     async populateTable(response, feature = undefined, not = []) {
         try {
             const tabela = document.getElementById(this.prefix + "table");
-            console.log(tabela);
             const thead = tabela.querySelector("thead tr");
             thead.innerHTML = "";
             const tbody = tabela.querySelector("tbody");
             tbody.innerHTML = "";
             if (response.length > 0) {
                 var keys = Object.keys(response[0]);
-                console.log(keys);
                 not.forEach((key) => {
                     let index = keys.indexOf(key);
                     if (index > -1) {
@@ -99,21 +104,25 @@ class BaseLoader {
                             cell.textContent = obj[key];
                             if (isValidDate(obj[key])) {
                                 const data = new Date(obj[key]);
-                                cell.textContent =
-                                    data.toLocaleDateString("pt-BR", { timeZone: "UTC" });
+                                cell.textContent = data.toLocaleDateString(
+                                    "pt-BR",
+                                    { timeZone: "UTC" }
+                                );
                             }
                         }
                         row.appendChild(cell);
                     });
+                    
                     if (feature) {
+                        
                         const extraBtn = document.createElement("td");
+                        extraBtn.classList.add("d-inline-flex",'col-12');
                         if (feature.includes("delete")) {
                             const removeButton = document.createElement("i");
                             removeButton.classList.add(
                                 "btn-icon",
                                 "bg-danger",
                                 "bi-trash3",
-                                "fs-6",
                                 "me-1"
                             );
 
@@ -129,13 +138,12 @@ class BaseLoader {
                                 "btn-icon",
                                 "bg-primary",
                                 "bi-pencil",
-                                "fs-6",
                                 "me-1"
                             );
 
                             editBtn.addEventListener("click", () => {
+                                this.modal.hide()
                                 let modal = new Modal(this.object, "update");
-                                modal.refresh = this.refresh;
                                 modal.open(obj.id);
                             });
                             extraBtn.appendChild(editBtn);
@@ -158,27 +166,25 @@ class Modal extends BaseLoader {
         super(object, type); // Chama o construtor da classe DataManager
         this.prefix = "m_" + this.type + "-" + this.prefix; // Prefixo de modal
         this.myModal = document.getElementById(this.prefix.slice(0, -1));
-        console.log(this.prefix.slice(0, -1));
         this.modal = new bootstrap.Modal(this.myModal);
+        loader = this
         this.loader = loader;
     }
-
+    
     async register() {
         this.inputs.select.forEach(async (select) => {
             const data = await apiRequest.get(`select/${select}`);
             this.populateSelect(data, select);
         });
         const table = await apiRequest.get(this.object);
-        this.populateTable(table, "delete", ["id"]).then(() => {
-            this.modal.show();
-        });
-
+        
+        this.populateTable(table, ['delete'], ["id"])
         $("#" + this.prefix + "submit")
             .off()
             .click(function () {
                 loader.refresh = async () => {
                     const table = await apiRequest.get(loader.object);
-                    loader.populateTable(table, undefined, ["id"]);
+                    loader.populateTable(table, "delete", ["id"]);
                 };
                 Submit.post(loader);
             });
@@ -187,18 +193,29 @@ class Modal extends BaseLoader {
         try {
             const data = await apiRequest.get(this.object + "/" + this.id);
             this.populateData(data).then(() => {
-                this.modal.show();
-
+                if (this.last.modal && this.last.object == this.object && this.last.type == 'lanc') {
+                    loader.myModal.addEventListener('hidden.bs.modal', event => {
+                        loader.modal.dispose()
+                        const candidato = page.getParam("id");
+                        let registro = new Modal(loader.last.object, "lanc");
+                        registro.refresh = () => {
+                            registro.open(candidato);
+                        };
+                        registro.open(candidato);
+                        $("#" + registro.prefix + "candidato").val(candidato);
+                      })
+                }
+                
                 $("#" + this.prefix + "save")
-                    .off()
-                    .click(function () {
-                        Submit.update(loader);
-                    });
+                .off()
+                .click(function () {
+                    Submit.update(loader);
+                });
                 $("#" + this.prefix + "del")
-                    .off()
-                    .click(function () {
-                        Submit.delete(loader);
-                    });
+                .off()
+                .click(function () {
+                    Submit.delete(loader);
+                });
             });
         } catch (error) {
             console.error("Error ao carregar", error);
@@ -210,19 +227,21 @@ class Modal extends BaseLoader {
             const data = await apiRequest.get(this.object, {
                 candidato: this.id,
             });
-            this.populateTable(data, "delete", ["id", "candidato"]).then(() => {
+            var feature = ['delete']
+            if (this.object == "experiencia" || this.object == 'escolaridade') {
+                feature.push("edit");
+            } 
+            this.populateTable(data, feature, ["id", "candidato"]).then(() => {
                 this.inputs.select.forEach(async (select) => {
                     const data = await apiRequest.get(`select/${select}`);
                     this.populateSelect(data, select);
                 });
-                this.modal.show();
                 $("#" + this.prefix + "submit")
-                    .off()
-                    .on("click", () => {
-                        Submit.post(this);
-                    });
+                .off()
+                .on("click", () => {
+                    Submit.post(this);
+                });
             });
-            1;
         } catch (error) {
             console.error("Error ao carregar", error);
         }
@@ -234,7 +253,6 @@ class Modal extends BaseLoader {
                 const data = await apiRequest.get(`select/${select}`);
                 this.populateSelect(data, select);
             });
-            this.modal.show();
 
             const file = document.getElementById(this.prefix + "arquivo");
 
@@ -247,7 +265,6 @@ class Modal extends BaseLoader {
                 var filename = file.value
                     .replace("C:\\fakepath\\", "")
                     .split(".");
-                console.log(filename);
                 reader.onload = () => {
                     if (filename[filename.length - 1] == "pdf") {
                         pdf.src = reader.result;
@@ -270,7 +287,6 @@ class Modal extends BaseLoader {
                     Object.keys(fields).forEach((key) => {
                         data.append(key, fields[key]);
                     });
-                    console.log(data);
                     apiRequest
                         .upload("anexos", data)
                         .then(this.refresh)
@@ -306,13 +322,10 @@ class Modal extends BaseLoader {
             pdf.style.display = "none";
         }
         $("#" + this.prefix + "delete")
-                .off()
-                .on("click", () => {
-                    apiRequest
-                        .delete("anexos/"+data.id)
-                        .then(this.refresh)
-                });
-        this.modal.show();
+            .off()
+            .on("click", () => {
+                apiRequest.delete("anexos/" + data.id).then(this.refresh);
+            });
     }
 
     load() {
@@ -324,6 +337,7 @@ class Modal extends BaseLoader {
     }
 
     refresh() {
+        this.modal.toggle()
         // page.refresh();
     }
 }
@@ -367,7 +381,6 @@ class Form extends BaseLoader {
             const data = await apiRequest.get(this.object, {
                 candidato: this.id,
             });
-            console.log(data);
             const list = document.getElementById(this.prefix + "list");
             list.innerHTML = "";
             data.forEach((data) => {
@@ -427,7 +440,6 @@ Submit = {
         }
     },
     delete: function (loader) {
-        console.log(loader);
         apiRequest
             .delete(loader.object + "/" + loader.id, this.readFields(loader))
             .then(() => {
