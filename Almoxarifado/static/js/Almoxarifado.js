@@ -2,6 +2,7 @@ var loader;
 
 class BaseLoader {
     constructor(object, type) {
+        this.last = loader;
         this.object = object; // Nome do objeto (colaborador, equipe, etc.)
         this.type = type; // Tipo do loader (post, view, update, etc...)
         this.prefix = object + "_"; // Prefixo para os campos (modal/form)
@@ -12,7 +13,13 @@ class BaseLoader {
         this.inputs = await apiRequest.get(`resource/${this.object}`);
         loader = this;
 
-        this[this.type](); // Registra ou atualiza conforme o tipo
+        if (this.modal) {
+            this[this.type]().then(() => {
+                this.modal.show();
+            }); // Registra ou atualiza conforme o tipo
+        } else {
+            this[this.type]();
+        }
     }
     async populateSelect(data = [], field = "") {
         try {
@@ -105,20 +112,21 @@ class BaseLoader {
                         cell.textContent = obj[key];
                         if (isValidDate(obj[key])) {
                             const data = new Date(obj[key]);
-                            cell.textContent = data.toLocaleDateString("pt-BR");
+                            cell.textContent = data.toLocaleDateString("pt-BR",
+                                    { timeZone: "UTC" });
                         }
                     }
                     row.appendChild(cell);
                 });
                 if (feature) {
                     const extraBtn = document.createElement("td");
+                    extraBtn.classList.add("d-inline-flex", "col-12");
                     if (feature.includes("delete")) {
                         const removeButton = document.createElement("i");
                         removeButton.classList.add(
                             "btn-icon",
                             "bg-danger",
                             "bi-trash3",
-                            "fs-6",
                             "me-1"
                         );
 
@@ -134,13 +142,12 @@ class BaseLoader {
                             "btn-icon",
                             "bg-primary",
                             "bi-pencil",
-                            "fs-6",
                             "me-1"
                         );
 
                         editBtn.addEventListener("click", () => {
+                            this.modal.hide();
                             let modal = new Modal(this.object, "update");
-                            modal.refresh = this.refresh;
                             modal.open(obj.id);
                         });
                         extraBtn.appendChild(editBtn);
@@ -173,30 +180,52 @@ class Modal extends BaseLoader {
             this.populateSelect(data, select);
         });
         const table = await apiRequest.get(this.object);
-        this.populateTable(table, "delete", ["id"]).then(() => {
+        let feature = ["delete", "edit"];
+        if (this.object == "ficha") {
+            feature = "delete";
+        }
+        this.populateTable(table, feature, ["id"]).then(() => {
             this.modal.show();
         });
-        if (this.object in Pos_load){ Pos_load[this.object]( loader ) }
-        
-        $("#" + this.prefix + "submit")
-        .off()
-        .click(function () {
-            loader.refresh = async () => {
-                const table = await apiRequest.get(loader.object);
-                loader.populateTable(table, "delete", ["id"]);
-            };
-            Submit.post(loader);
-        });
+        if (this.object in Pos_load) {
+            Pos_load[this.object](loader);
+        }
 
-        
+        $("#" + this.prefix + "submit")
+            .off()
+            .click(function () {
+                loader.refresh = async () => {
+                    const table = await apiRequest.get(loader.object);
+                    loader.populateTable(table, "delete", ["id"]);
+                };
+                Submit.post(loader);
+            });
     }
     async update() {
+        
         try {
             const data = await apiRequest.get(this.object + "/" + this.id);
             this.populateData(data).then(() => {
-                this.modal.show();
-
-                $("#" + this.prefix + "save")
+                if (
+                    this.last.modal &&
+                    this.last.object == this.object &&
+                    this.last.type == "register"
+                ) {
+                    loader.myModal.addEventListener("hidden.bs.modal", (event) => {
+                        loader.modal.dispose();
+                        const candidato = page.getParam("id");
+                        let registro = new Modal(loader.last.object, this.last.type);
+                        registro.refresh = () => {
+                            registro.open(candidato);
+                        };
+                        registro.open(candidato);
+                        $("#" + registro.prefix + "candidato").val(candidato);
+                    });
+                }
+                if (this.object in Pos_load) {
+                    Pos_load[this.object](loader);
+                }
+                $("#" + this.prefix + "submit")
                     .off()
                     .click(function () {
                         Submit.update(loader);
@@ -398,32 +427,57 @@ class Form extends BaseLoader {
 }
 Pos_load = {
     ficha: (loader) => {
-        const colaborador = $('#' + loader.prefix + 'colaborador') 
-        const pagina = $('#' + loader.prefix + 'pagina') 
-        function getFicha(){
-            apiRequest.get('ficha?colaborador='+colaborador.val()).then((response) =>{
-                pag = 0
-                response.forEach((row) => {
-                    if (row.pagina >= pag) {pag = row.pagina}
-                })
-                pagina.val(pag +1)
-            })    
+        const colaborador = $("#" + loader.prefix + "colaborador");
+        const pagina = $("#" + loader.prefix + "pagina");
+        function getFicha() {
+            apiRequest
+                .get("ficha?colaborador=" + colaborador.val())
+                .then((response) => {
+                    pag = 0;
+                    response.forEach((row) => {
+                        if (row.pagina >= pag) {
+                            pag = row.pagina;
+                        }
+                    });
+                    pagina.val(pag + 1);
+                });
         }
-        colaborador.change(getFicha)
-        getFicha()
-        const mudar = $('#' + loader.prefix + 'mudar')
-        mudar.off().on('click',() =>{
-            if (pagina.attr('disabled')) {
-                if (confirm('Não garantimos funcionalidade total ao alterar manualmente')) {
-                    pagina.attr('disabled', !pagina.attr('disabled'))
-                    mudar.text('Deixar automático')
+        colaborador.change(getFicha);
+        getFicha();
+        const mudar = $("#" + loader.prefix + "mudar");
+        mudar.off().on("click", () => {
+            if (pagina.attr("disabled")) {
+                if (
+                    confirm(
+                        "Não garantimos funcionalidade total ao alterar manualmente"
+                    )
+                ) {
+                    pagina.attr("disabled", !pagina.attr("disabled"));
+                    mudar.text("Deixar automático");
                 }
             } else {
-                pagina.attr('disabled', !pagina.attr('disabled'))                
-                mudar.text('Alterar manualmente') 
-                getFicha()
+                pagina.attr("disabled", !pagina.attr("disabled"));
+                mudar.text("Alterar manualmente");
+                getFicha();
             }
+        });
+    },
     
+    epi_movimentacao: (loader) => {
+        
+        async function carregarFiltrado() {
+            produto = document.getElementById('#' + loader.prefix + 'produto').value
+            result = []
+            for (const item in epis) {
+                if (epis[item]['produto'] == produto) {
+                    result.push(epis[item])
+                }
+            }
+            loader.populateSelect(result, 'epi_cadastro')
+        }
+        apiRequest.get('select/epi_cadastro').then((result) => {
+            epis = result
+            setTimeout(() => {carregarFiltrado()}, 500);
         })
     }
 };
@@ -480,8 +534,8 @@ $(document).ready(() => {
 });
 
 modal = {
-    open: function(type, object, id) {
-        const obj = new Modal(object,type)
-        obj.open(id)
-    }
-}
+    open: function (type, object, id) {
+        const obj = new Modal(object, type);
+        obj.open(id);
+    },
+};
